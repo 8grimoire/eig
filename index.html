@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8G RPG FIX 40</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background:#0a0014;
+  color:white;
+}
+
+.header {
+  text-align:center;
+  padding:15px;
+  background:#14001f;
+}
+
+.card {
+  background:#1a0026;
+  margin:10px;
+  padding:15px;
+  border-radius:15px;
+  border:1px solid purple;
+  cursor:pointer;
+}
+
+.bar {background:#333;border-radius:10px;overflow:hidden;}
+.hp {height:8px;background:lime;}
+
+.modal {
+  display:none;
+  position:fixed;
+  width:100%;
+  height:100%;
+  background:black;
+  padding:20px;
+}
+
+button {
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  background:purple;
+  color:white;
+  border:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>🎮 8G RPG (40 Siswa)</h2>
+  <p>No Error Version</p>
+</div>
+
+<div id="list"></div>
+
+<div id="modal" class="modal">
+  <h2 id="nama"></h2>
+  <p id="role"></p>
+  <p>Level: <span id="level"></span></p>
+
+  <div class="bar"><div id="hpBar" class="hp"></div></div>
+
+  <button onclick="attack()">⚔️ Attack</button>
+  <button onclick="heal()">🧪 Heal</button>
+  <button onclick="closeModal()">⬅ Back</button>
+
+  <p id="log"></p>
+</div>
+
+<script>
+
+// ROLE RANDOM
+let roles = ["🧙 Mage","⚔️ Knight","🏹 Archer","🛡 Tank"];
+
+// 40 NAMA
+let names = [
+"Adit Andhika Septiawan","Agny Mai Amirat","Alikha Zifara Maharani","Alman Almaulana Putra","Annisa Rania Putri",
+"Arya Ghaussan Ghaillan","Asyifa Eka Faradilla","Ayu Rahmawati","Azzahra Nurfiqriyah","Edelweis Alfathiah Nurislami",
+"Fadly Syahbani","Fajar Agya Ilham","Fathimah Az Zahra Irawan","Frans Jerrykho Nababan","Gepin Azka",
+"Giovano Putra Firizqi","Ilham Putra Maulana","Jaka Aditya Putra","Kelvin Nugraha","Khairul Rizal",
+"Laisya Zakiyatul Muna","Lusy Gustin Adiyansyah","Meysa Azizah","Muhamad Daffa Khalihur Rahman","Muhamad Faeyza Anwar",
+"Muhamad Rafka Pratama","Muhamad Revan Maulana","Naaimah Qothrunnadaa","Nayla Almira Pahradia","Nur Cinta Oktaviany",
+"Putri Aira Sofwana Ulya","Repan Muhammad Repando","Revino Faiq Syauki","Rima Silviana","Rina Rahayu",
+"Selvina Anggraeni","Syaakira Kireinisa","Yusbikha Faqih Saputra","Zhilvya Dwina A Zahra","Zikra Achyar Nurlafi"
+];
+
+// GENERATE DATA AMAN
+let siswa = names.map(n => ({
+  nama: n,
+  role: roles[Math.floor(Math.random()*roles.length)],
+  level: 1,
+  hp: 100
+}));
+
+let current = null;
+
+// RENDER (PAKAI INDEX = ANTI ERROR)
+function renderList() {
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  siswa.forEach((s, i) => {
+    list.innerHTML += `
+      <div class="card" onclick="openModal(${i})">
+        ${s.nama} - ${s.role} (Lv.${s.level})
+        <div class="bar">
+          <div class="hp" style="width:${s.hp}%"></div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+// OPEN MODAL
+function openModal(index) {
+  current = siswa[index];
+
+  document.getElementById("modal").style.display = "block";
+  document.getElementById("nama").innerText = current.nama;
+  document.getElementById("role").innerText = current.role;
+  document.getElementById("level").innerText = current.level;
+
+  updateHP();
+}
+
+// ATTACK
+function attack() {
+  let dmg = Math.floor(Math.random()*20)+5;
+  current.hp -= dmg;
+
+  if (current.hp <= 0) {
+    current.hp = 100;
+    current.level++;
+    document.getElementById("log").innerText = "🔥 LEVEL UP!";
+  } else {
+    document.getElementById("log").innerText = "Kena damage " + dmg;
+  }
+
+  updateHP();
+  renderList();
+}
+
+// HEAL
+function heal() {
+  current.hp = Math.min(100, current.hp + 20);
+  document.getElementById("log").innerText = "🧪 Heal +20";
+  updateHP();
+}
+
+// UPDATE HP
+function updateHP() {
+  document.getElementById("hpBar").style.width = current.hp + "%";
+}
+
+// CLOSE
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+// INIT
+renderList();
+
+</script>
+
+</body>
+</html>
